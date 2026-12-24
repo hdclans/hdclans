@@ -1,7 +1,9 @@
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/banner-dark.svg">
   <img src="./profile/banner-light.svg" alt="Hugo Daugeron" width="100%">
 </picture>
+</p>
 
 I'm a 4th-year engineering student at CESI, France, specialising in **artificial intelligence and data science**. I design and build applications, from the first idea to deployment. I'm currently interning at XEFI, in Belgium.
 
