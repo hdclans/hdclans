@@ -55,7 +55,7 @@ def banner(theme, mobile):
         text = s.text(line, left, base, fs, s.c["muted"], "m5")
         s.add(f'<g class="line{i}{" moving" if i else ""}">{text}<g class="moving">{cover}</g></g>')
 
-    # Construction grid, drawn once
+    # Construction grid
     if mobile:
         lines = ["M20 0v330", "M0 34h720", "M534 34v260", "M700 0v330", "M534 230h166"]
         arcs = ["M600 34a100 100 0 0 1 100 100"]
@@ -67,35 +67,20 @@ def banner(theme, mobile):
         arcs = ["M860 40a60 60 0 0 1 60 60", "M740 260a60 60 0 0 0 60-60", "M1160 330a120 130 0 0 1 120-130"]
         dots = [(56, 40), (740, 40), (740, 280), (1160, 120), (1220, 200)]
         logo = (952, 82, 0.43)
-    for i, d in enumerate(lines + arcs):
-        s.anim(f"g{i}", 0.9, [(0, "stroke-dashoffset:1"), (0.9, "stroke-dashoffset:0")], BOTH, False, i * 0.05)
-        s.add(f'<path class="g{i}" d="{d}" pathLength="1" stroke-dasharray="1" fill="none" stroke="{s.c["line"]}" stroke-width="1.5"/>')
+    s.add(f'<path d="{"".join(lines + arcs)}" fill="none" stroke="{s.c["line"]}" stroke-width="1.5"/>')
     for x, y in dots:
         s.add(s.rect(x - 4, y - 4, 8, 8, s.c["marker"]))
 
-    # Name
+    # Name, monogram and ground stay still: they must be right in every browser, at any moment
     for i, word in enumerate(["Hugo", "Daugeron"]):
-        s.anim(f"name{i}", 0.5, [(0, "opacity:0;" + at(0, 24)), (0.5, "opacity:1;" + at())], OUT_, False, 0.25 + i * 0.12)
-        s.add(s.group(s.text(word, left, top + i * 98, size, s.c["ink"], "a8", -0.035), 0, 0, f"name{i}"))
-
-    # Monogram: its five bands arrive one by one, then are shaken when the ball flies past
-    ride = 14
-    bands = ""
-    for i, (colour, outline) in enumerate(zip(BANDS, MONOGRAM)):
-        side = 60 if i % 2 else -60
-        s.anim(f"in{i}", 0.4, [(0, "opacity:0;" + at(side)), (0.4, "opacity:1;" + at())], "steps(5,end)", False, 0.5 + i * 0.12)
-        hit = 5.9 - i * 0.07
-        s.anim(f"push{i}", ride, [(0, at()), (hit, at(), "steps(3,end)"), (hit + 0.16, at(side * 0.75), "steps(5,end)"),
-                                  (hit + 0.75, at()), (ride, at())])
-        bands += s.group(s.group(f'<path fill="{colour}" d="{outline}"/>', 0, 0, f"push{i}"), 0, 0, f"in{i}")
+        s.add(s.text(word, left, top + i * 98, size, s.c["ink"], "a8", -0.035))
+    bands = "".join(f'<path fill="{colour}" d="{outline}"/>' for colour, outline in zip(BANDS, MONOGRAM))
     s.add(f'<g transform="translate({logo[0]} {logo[1]}) scale({logo[2]})">{bands}</g>')
-
-    # Ground in five steps
     for i, colour in enumerate(BANDS):
-        s.anim(f"up{i}", 0.7, [(0, at(w)), (0.7, at())], "steps(14,end)", False, 0.4 + i * 0.09)
         start = (4 - i) * (64 if mobile else 96)
-        s.add(s.group(s.rect(start, track + 18 + i * 14.4, w - start, 14.8, colour), 0, 0, f"up{i}"))
+        s.add(s.rect(start, track + 18 + i * 14.4, w - start, 14.8, colour))
 
+    ride = 14
     # The ride: the ball drops into the cart, the cart hits the buffer, the ball goes back up
     start, stop, floor = 150, w - 148, track + 3 - 48
     s.add(rail(s, track), s.sprite("station", 24, track - 60, 3))
@@ -120,110 +105,6 @@ def banner(theme, mobile):
             s.show(f"dust{j}{k}", ride, t + k * 0.13, t + k * 0.13 + 0.13)
             s.add(f'<g class="dust{j}{k} moving">{s.sprite(f"dust{k}", x, track - 15, 3)}</g>')
     return s
-
-
-# Project cards: a title and a still 720 x 300 diagram
-
-def card(theme, mobile, title, where, diagram, steps):
-    w, h = (720, 470) if mobile else (1280, 340)
-    s = Svg(w, h, theme, title.replace("\n", " "))
-    s.add(s.rect(0, 0, w, h, s.c["paper"]))
-    x, y, size = (32, 66, 46) if mobile else (48, 84, 46)
-    for line in [title.replace("\n", " ")] if mobile else title.split("\n"):
-        s.add(s.text(line, x, y, size, s.c["ink"], "a8", -0.025))
-        y += 48
-    s.add(s.label(where, x, y - 10, size=22))
-    if not mobile:
-        for i, (colour, length) in enumerate(zip(BANDS, steps)):
-            s.add(s.rect(48, 244 + i * 12, length * 12, 12.4, colour))
-            if i % 2 == 0:
-                s.add(s.rect(48 + (length + 1 + i // 2) * 12, 244 + i * 12, 12, 12, colour))
-    place = "translate(28 140) scale(.925)" if mobile else "translate(528 24)"
-    s.add(f'<g transform="{place}">{diagram(s)}</g>')
-    return s
-
-
-def screen(s, x, y, w, h):
-    foot = s.rect(x + w / 2 - 10, y + h, 20, 10, s.c["ink"]) + s.rect(x + w / 2 - 30, y + h + 10, 60, 6, s.c["ink"])
-    return foot + s.box(x, y, w, h, s.c["panel"], s.c["ink"], 4)
-
-
-def wire(s, d):
-    return f'<path d="{d}" fill="none" stroke="{s.c["marker"]}" stroke-width="4"/>'
-
-
-def packet(s, x, y, colour):
-    return s.rect(x - 8, y - 8, 16, 16, colour)
-
-
-def cockpit(s):
-    """A ticket, what the AI found for it, its suggestion, and the technician who accepts."""
-    ink = s.c["ink"]
-    out = "".join(wire(s, f"M150 150H186V{y}H214") for y in (52, 150, 248))
-    out += s.label("ticket", 0, 78) + s.box(0, 92, 150, 116, s.c["panel"], ink, 4)
-    out += "".join(s.rect(20, 116 + i * 24, b, 10, s.c["muted"]) for i, b in enumerate([108, 84, 56]))
-    out += s.sprite("check", 102, 168, 4)
-    for r, (name, hit) in enumerate([("tickets", 6), ("past interventions", 3), ("client records", 8)]):
-        y = 42 + r * 98
-        out += s.label(name, 220, y - 14)
-        out += "".join(s.rect(220 + i * 27, y, 21, 21, BANDS[r] if i == hit else s.c["line"]) for i in range(10))
-    out += s.label("suggestion", 550, 44) + s.box(550, 58, 164, 176, s.c["panel"], ink, 4)
-    out += "".join(s.rect(574, 84 + r * 24, b, 12, BANDS[r]) for r, b in enumerate([116, 96, 72]))
-    out += s.rect(574, 174, 116, 42, BANDS[2]) + s.label("accept", 632, 201, "#1A1714", 20, "middle")
-    return out + s.sprite("cursor", 672, 204, 3)
-
-
-def autos(s):
-    """A server and three new PCs, at three moments of their installation."""
-    ink, cable, centres = s.c["ink"], 252, [282, 462, 642]
-    out = wire(s, f"M66 200V{cable}H{centres[2]}") + "".join(wire(s, f"M{c} {cable + 2}V186") for c in centres)
-    for i in range(3):
-        y = 72 + i * 44
-        out += s.box(0, y, 132, 40, s.c["panel"], ink, 4) + s.rect(16, y + 17, 52, 6, s.c["marker"])
-        out += "".join(s.rect(88 + k * 16, y + 15, 10, 10, BANDS[(i + k) % 3]) for k in range(2))
-    for c, layers in zip(centres, (5, 3, 1)):
-        out += screen(s, c - 75, 62, 150, 106)
-        if layers == 5:
-            out += s.sprite("check", c - 27, 94, 6)
-        else:
-            out += "".join(s.rect(c - 71, 164 - (k + 1) * 19.6, 142, 19.8, BANDS[4 - k]) for k in range(layers))
-    for x, colour in ((130, BANDS[1]), (232, BANDS[3]), (372, BANDS[1]), (552, BANDS[3])):
-        out += packet(s, x, cable, colour)
-    return out + s.label("server", 66, 292, anchor="middle") + s.label("network", 200, 292, anchor="middle") + s.label("new PCs", 462, 292, anchor="middle")
-
-
-def sovereign(s):
-    """The question, the AI and the documents: everything but the reader stays inside the client's server."""
-    ink = s.c["ink"]
-    out = s.label("client's server", 172, 26) + s.label("internet", 716, 160, anchor="end")
-    out += f'<rect x="172" y="40" width="430" height="226" fill="none" stroke="{ink}" stroke-width="4" stroke-dasharray="12 8"/>'
-    out += screen(s, 0, 100, 122, 92) + s.label("question", 61, 238, anchor="middle") + s.rect(18, 120, 60, 10, s.c["muted"])
-    out += "".join(s.rect(18, 138 + k * 15, b, 10, BANDS[k]) for k, b in enumerate([84, 72, 50]))
-    out += wire(s, "M126 146H206") + wire(s, "M314 146H366") + packet(s, 150, 146, BANDS[2]) + packet(s, 340, 146, BANDS[0])
-    out += "".join(s.rect(210, 96 + i * 20, 100, 20.4, c) for i, c in enumerate(BANDS))
-    out += s.label("local AI", 260, 226, anchor="middle") + s.label("documents", 378, 250)
-    found = {(1, 0): 0, (3, 1): 1, (0, 2): 2}
-    for r in range(3):
-        for c in range(4):
-            x, y, hit = 378 + c * 50, 62 + r * 56, found.get((c, r))
-            line = s.c["muted"] if hit is None else "#1A1714"
-            out += s.box(x, y, 36, 46, s.c["panel"], line, 3) if hit is None else s.rect(x, y, 36, 46, BANDS[hit])
-            out += "".join(s.rect(x + 9, y + 11 + j * 9, 18 - 6 * (j == 2), 4, line) for j in range(3))
-    return out
-
-
-def relais(s):
-    """A command and a file, sent once, present on every screen."""
-    ink = s.c["ink"]
-    out = wire(s, "M196 144H292") + wire(s, "M420 144H560") + wire(s, "M490 52V240") + wire(s, "M490 52H560") + wire(s, "M490 240H560")
-    out += screen(s, 0, 78, 196, 128) + s.sprite("station", 292, 88, 4) + s.label("relais", 356, 216, anchor="middle")
-    out += s.label("> ipconfig /all", 18, 118, ink, 17) + s.rect(18, 142, 18, 24, BANDS[0]) + s.label("report.pdf", 46, 161, ink, 17)
-    out += packet(s, 244, 144, BANDS[2])
-    for y in (10, 104, 198):
-        out += s.box(560, y, 156, 84, s.c["panel"], ink, 4) + packet(s, 526, y + 42 - 2 * (y == 104), BANDS[2])
-        out += s.rect(574, y + 16, 6, 18, BANDS[2]) + s.label("ipconfig /all", 588, y + 31, ink, 15)
-        out += s.rect(574, y + 48, 14, 18, BANDS[0]) + s.label("report.pdf", 596, y + 63, ink, 15)
-    return out
 
 
 # Tools: four short lists
@@ -262,18 +143,11 @@ def button(theme, text, order):
 
 
 def build():
-    cards = [("cockpit", "XEFI support\ncockpit", "Internship at XEFI, Belgium", cockpit, (15, 12, 9, 6, 3)),
-             ("autos", "Autos", "Internship at XEFI, Belgium", autos, (3, 6, 9, 12, 15)),
-             ("sovereign-ai", "Sovereign AI", "Internship at VShift Solutions", sovereign, (6, 13, 16, 11, 4)),
-             ("relais", "Relais", "Open source, MIT licence", relais, (14, 5, 10, 16, 8))]
     for theme in ("light", "dark"):
         for mobile in (False, True):
             end = f"{theme}{'-mobile' if mobile else ''}.svg"
-            files = {"banner": banner(theme, mobile), "tools": tools(theme, mobile)}
-            for name, *rest in cards:
-                files[name] = card(theme, mobile, *rest)
-            for name, svg in files.items():
-                print(name, end, svg.write(OUT / f"{name}-{end}") // 1000, "kB")
+            banner(theme, mobile).write(OUT / f"banner-{end}")
+            tools(theme, mobile).write(OUT / f"tools-{end}")
         for i, (name, text) in enumerate([("email", "Email"), ("site", "hdaugeron.fr"), ("linkedin", "LinkedIn")]):
             button(theme, text, i).write(OUT / f"{name}-{theme}.svg")
 

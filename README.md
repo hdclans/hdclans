@@ -13,53 +13,28 @@ For my 5th year, I'm looking for a **work-study position from September 2027**.
 
 ### Built during internships, private code
 
-<p>
-  <picture>
-    <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/cockpit-dark-mobile.svg">
-    <source media="(max-width: 767px)" srcset="assets/cockpit-light-mobile.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="assets/cockpit-dark.svg">
-    <img src="assets/cockpit-light.svg" width="100%" alt="XEFI support cockpit: a ticket comes in, the AI searches past tickets, interventions and client records, then the technician accepts its suggestion">
-  </picture>
-</p>
-
+**XEFI support cockpit**<br>
 An internal web app I designed and built on my own, used by the whole branch. A local AI searches tickets, past interventions and client records. The AI suggests, the technician decides.
 
-<p>
-  <picture>
-    <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/autos-dark-mobile.svg">
-    <source media="(max-width: 767px)" srcset="assets/autos-light-mobile.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="assets/autos-dark.svg">
-    <img src="assets/autos-light.svg" width="100%" alt="Autos: a server sends Windows over the network to three new PCs">
-  </picture>
-</p>
-
+**Autos**<br>
 A server that installs Windows over the network. A new PC is ready in under an hour instead of half a day.
 
-<p>
-  <picture>
-    <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/sovereign-ai-dark-mobile.svg">
-    <source media="(max-width: 767px)" srcset="assets/sovereign-ai-light-mobile.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="assets/sovereign-ai-dark.svg">
-    <img src="assets/sovereign-ai-light.svg" width="100%" alt="Sovereign AI: a question is answered from the documents, which never leave the client's server">
-  </picture>
-</p>
-
+**Sovereign AI, at VShift Solutions**<br>
 An AI assistant that runs on the client's own server and searches their documents, built with React, FastAPI and Ollama.
 
 ### Open source
 
+**[Relais](https://github.com/hdclans/relais)**<br>
+Instant command and file sharing over a local network. No account, no telemetry, and a server in pure Python.
+
 <p>
   <a href="https://github.com/hdclans/relais">
     <picture>
-      <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/relais-dark-mobile.svg">
-      <source media="(max-width: 767px)" srcset="assets/relais-light-mobile.svg">
-      <source media="(prefers-color-scheme: dark)" srcset="assets/relais-dark.svg">
-      <img src="assets/relais-light.svg" width="100%" alt="Relais: a command and a file appear at once on every computer of the network">
+      <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/hdclans/relais/main/docs/demo-mobile.en.avif">
+      <img src="https://raw.githubusercontent.com/hdclans/relais/main/docs/demo.en.avif" width="100%" alt="Relais demo: a command is typed, sent and copied, a file is dropped, the columns are swapped, then a deleted command is restored from the History page">
     </picture>
   </a>
 </p>
-
-[Relais](https://github.com/hdclans/relais) shares commands and files instantly over a local network. No account, no telemetry, and a server in pure Python.
 
 ### Tools
 
@@ -76,10 +51,10 @@ An AI assistant that runs on the client's own server and searches their document
 
 <p>
   <picture>
-    <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hdclans/hdclans/output/landscape-dark-mobile.svg">
-    <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/hdclans/hdclans/output/landscape-light-mobile.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hdclans/hdclans/output/landscape-dark.svg">
-    <img src="https://raw.githubusercontent.com/hdclans/hdclans/output/landscape-light.svg" width="100%" alt="Contributions of the last year, week by week">
+    <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hdclans/hdclans/output/activity-dark-mobile.svg">
+    <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/hdclans/hdclans/output/activity-light-mobile.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hdclans/hdclans/output/activity-dark.svg">
+    <img src="https://raw.githubusercontent.com/hdclans/hdclans/output/activity-light.svg" width="100%" alt="Contributions per week over the last 12 months">
   </picture>
 </p>
 
