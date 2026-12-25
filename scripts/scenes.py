@@ -130,15 +130,9 @@ def tools(theme, mobile):
 
 # Contact buttons
 
-def button(theme, text, order):
-    s = Svg(400, 116, theme, text)
-    s.add(s.rect(0, 0, 400, 116, s.c["panel"]), s.text(text, 200, 66, 46, s.c["ink"], "a8", -0.02, "middle"))
-    # Five squares run along the three buttons, one after the other
-    T, a = 4.5, order * 0.9
-    for i, colour in enumerate(BANDS):
-        t = 0.1 + a + i * 0.09
-        s.anim(f"r{i}", T, [(0, at(-20)), (t, at(-20)), (t + 1, at(404)), (T, at(404))])
-        s.add(f'<g class="r{i} moving">{s.rect(0, 100, 16, 16, colour)}</g>')
+def button(theme, text):
+    s = Svg(400, 100, theme, text)
+    s.add(s.rect(0, 0, 400, 100, s.c["panel"]), s.text(text, 200, 66, 46, s.c["ink"], "a8", -0.02, "middle"))
     return s
 
 
@@ -148,8 +142,8 @@ def build():
             end = f"{theme}{'-mobile' if mobile else ''}.svg"
             banner(theme, mobile).write(OUT / f"banner-{end}")
             tools(theme, mobile).write(OUT / f"tools-{end}")
-        for i, (name, text) in enumerate([("email", "Email"), ("site", "hdaugeron.fr"), ("linkedin", "LinkedIn")]):
-            button(theme, text, i).write(OUT / f"{name}-{theme}.svg")
+        for name, text in [("email", "Email"), ("site", "hdaugeron.fr"), ("linkedin", "LinkedIn")]:
+            button(theme, text).write(OUT / f"{name}-{theme}.svg")
 
 
 if __name__ == "__main__":
