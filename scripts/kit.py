@@ -28,7 +28,7 @@ def at(x=0, y=0):
 class Svg:
     def __init__(self, width, height, theme, title):
         self.w, self.h, self.c, self.title = width, height, THEMES[theme], title
-        self.defs, self.css, self.body, self.clips = {}, {}, [], 0
+        self.defs, self.css, self.body = {}, {}, []
 
     # Shapes
 
@@ -52,12 +52,6 @@ class Svg:
             style = f' style="{style}"' if style else ""
             inner = f"<g{cls}{style}>{inner}</g>"
         return f'<g transform="translate({n(x)} {n(y)})">{inner}</g>' if x or y else inner
-
-    def clip(self, x, y, w, h, inner, cls=""):
-        self.clips += 1
-        key = f"c{self.clips}"
-        self.defs[key] = f'<clipPath id="{key}">{self.rect(x, y, w, h, "#000", cls)}</clipPath>'
-        return f'<g clip-path="url(#{key})">{inner}</g>'
 
     def text_width(self, text, size, font="a8", spacing=0.0):
         return sum(GLYPHS[font][ch][0] + spacing * 1000 for ch in text) * size / 1000
@@ -120,8 +114,9 @@ class Svg:
 
     def write(self, path):
         still = "@media (prefers-reduced-motion:reduce){*{animation:none!important}.moving{display:none}}"
+        style = f"<style>{''.join(self.css.values())}{still}</style>" if self.css else ""
         text = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" role="img">'
-                f"<title>{self.title}</title><style>{''.join(self.css.values())}{still}</style>"
+                f"<title>{self.title}</title>{style}"
                 f"<defs>{''.join(self.defs.values())}</defs>{''.join(self.body)}</svg>\n")
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         Path(path).write_text(text, encoding="utf-8")
