@@ -43,20 +43,21 @@ def landscape(theme, mobile, total, weeks):
     xs = [left + i * col for i in range(len(weeks))]
     end = xs[-1] + col
 
-    # The landscape, cut in five layers from the ground up
+    # Bare landscape, then each week in colour, cut in five layers from the ground up
+    bare = "".join(f"M{x} {ground}v-{height}h{col}v{height}z" for x, height in zip(xs, heights) if height)
+    s.add(f'<path fill="{s.c["line"]}" d="{bare}" shape-rendering="crispEdges"/>')
     layer = peak / 5
-    for i, colour in enumerate(reversed(BANDS)):
-        low, path = i * layer, ""
-        for x, height in zip(xs, heights):
-            part = min(height, low + layer) - low
-            if part > 0:
-                path += f"M{x} {ground - low:g}v-{part:g}h{col}v{part:g}z"
-        if path:
-            s.add(f'<path fill="{colour}" d="{path}" shape-rendering="crispEdges"/>')
+    for i, (x, height) in enumerate(zip(xs, heights)):
+        parts = [(colour, k * layer, min(height, (k + 1) * layer) - k * layer) for k, colour in enumerate(reversed(BANDS))]
+        paint = "".join(s.rect(x, ground - low - part, col, part, colour) for colour, low, part in parts if part > 0)
+        if paint:
+            s.add(f'<g class="w{i}" shape-rendering="crispEdges">{paint}</g>')
 
-    # Path of the ball: one hop per week, then into the waiting cart
-    hop, begin = 0.27, 0.5
-    finish = begin + hop * len(weeks)
+    # Path of the ball: one hop per week, quicker over the flat parts, then into the waiting cart
+    begin, times = 0.5, [0.5]
+    for here, there in zip(heights, heights[1:] + [peak]):
+        times.append(times[-1] + (0.17 if max(here, there) <= 20 else 0.33))
+    finish = times[-1]
     loop = round(finish + 3.6, 1)
     cart = end + (8 if mobile else 30)
     scale = 2 if mobile else 3
@@ -65,15 +66,13 @@ def landscape(theme, mobile, total, weeks):
     places = [(x + col / 2 - ball / 2, y) for x, y in zip(xs, tops)] + [(cart + 12 * scale - ball / 2, rail - 16 * scale - 12)]
     across, down = [(0, at(-60)), (begin, at(places[0][0]))], [(0, at(0, places[0][1] - 90), IN), (begin, at(0, places[0][1]), OUT_)]
     for i in range(len(weeks)):
-        t, (x, y), (nx, ny) = begin + hop * i, places[i], places[i + 1]
+        t, hop, (x, y), (nx, ny) = times[i], times[i + 1] - times[i], places[i], places[i + 1]
         across.append((t + hop, at(nx)))
         # The higher the climb, the longer the ball rises
-        crest = min(y, ny) - 26
+        crest = min(y, ny) - (16 if hop < 0.2 else 30)
         rise = hop * (y - crest) ** 0.5 / ((y - crest) ** 0.5 + (ny - crest) ** 0.5)
         down += [(t + rise, at(0, crest), IN), (t + hop, at(0, ny), OUT_)]
-        s.anim(f"w{i}", loop, [(0, "opacity:1"), (t, "opacity:0"), (loop - 0.4, "opacity:1"), (loop, "opacity:1")], "step-end")
-        if heights[i]:
-            s.add(f'<g class="w{i} moving">{s.rect(xs[i], ground - heights[i], col, heights[i], s.c["line"], "", ' shape-rendering="crispEdges"')}</g>')
+        s.anim(f"w{i}", loop, [(0, "opacity:0"), (t, "opacity:1"), (loop - 0.4, "opacity:0"), (loop, "opacity:0")], "step-end")
     down.pop()
     leave, out = finish + 0.5, w + 40
     down += [(finish, at(0, places[-1][1])), (loop, at(0, places[-1][1]))]
