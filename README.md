@@ -24,14 +24,15 @@ An AI assistant that runs on the client's own server and searches their document
 
 ### Open source
 
-**[Relais](https://github.com/hdclans/relais)**<br>
-Instant command and file sharing over a local network. No account, no telemetry, and a server in pure Python.
+**[TeamPaste](https://github.com/hdclans/teampaste)**<br>
+Paste on one PC, copy on another: commands, pictures and files shared over a local network. No account needed, no telemetry, and a server in pure Python.
 
 <p>
-  <a href="https://github.com/hdclans/relais">
+  <a href="https://github.com/hdclans/teampaste">
     <picture>
-      <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/hdclans/relais/main/docs/demo-mobile.en.avif">
-      <img src="https://raw.githubusercontent.com/hdclans/relais/main/docs/demo.en.avif" width="100%" alt="Relais demo: a command is typed, sent and copied, a file is dropped, the columns are swapped, then a deleted command is restored from the History page">
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/hdclans/teampaste/main/docs/screenshot.en.png">
+      <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/hdclans/teampaste/main/docs/demo-mobile.en.webp">
+      <img src="https://raw.githubusercontent.com/hdclans/teampaste/main/docs/demo.en.webp" width="100%" alt="TeamPaste demo on two PCs: a command, then a picture, sent on one and copied or opened on the other">
     </picture>
   </a>
 </p>
